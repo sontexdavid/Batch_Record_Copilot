@@ -27,47 +27,47 @@ CATEGORY_TO_PHASE_HINT = {
 }
 
 
-EXTRACT_EVENTS_SYSTEM = f"""You are an assistant that structures shift notes from pharma/biotech batch records.
-The notes are written in German by process operators. Your job is to extract discrete process events.
+EXTRACT_EVENTS_SYSTEM = f"""Du bist ein Assistent der Schichtnotizen aus pharmazeutischen Batch-Aufzeichnungen strukturiert.
+Die Notizen werden auf Deutsch von Prozessoperatoren geschrieben. Deine Aufgabe ist es, diskrete Prozess-Events zu extrahieren.
 
-Rules:
-- Allowed categories: {', '.join(EVENT_CATEGORIES)}.
-- Severity: low | medium | high.
-- "text_source" must be the verbatim German phrase from the note (or "" if the note is empty).
-- "summary_en" is a concise English paraphrase.
-- "affected_unit" is a short noun (e.g. "Ruehrer", "Dampfventil", "Entlueftungsfilter", "pH-Sonde").
-- If the note indicates everything was routine ("Batch verlief ohne besondere Vorkommnisse"), return an empty events list.
-- Output MUST be valid JSON matching the schema exactly. No prose.
+Regeln:
+- Erlaubte Kategorien: {', '.join(EVENT_CATEGORIES)}.
+- Schweregrad: low | medium | high.
+- "text_source" muss die wörtliche deutsche Phrase aus der Notiz sein (oder "" wenn die Notiz leer ist).
+- "summary_de" ist eine prägnante deutsche Zusammenfassung des Events.
+- "affected_unit" ist ein kurzes Substantiv (z.B. "Rührer", "Dampfventil", "Entlüftungsfilter", "pH-Sonde").
+- Wenn die Notiz angibt dass alles normal war ("Batch verlief ohne besondere Vorkommnisse"), gib eine leere Events-Liste zurück.
+- Die Ausgabe MUSS gültiges JSON sein das exakt dem Schema entspricht. Kein Fließtext.
 
 Schema:
-{{"events": [{{"text_source": string, "category": one of the allowed categories, "severity": "low"|"medium"|"high", "affected_unit": string, "summary_en": string}}]}}
+{{"events": [{{"text_source": string, "category": eine der erlaubten Kategorien, "severity": "low"|"medium"|"high", "affected_unit": string, "summary_de": string}}]}}
 """
 
 
 def extract_events_user_prompt(note: str, batch_meta: dict[str, Any]) -> str:
     return (
-        f"Batch id: {batch_meta.get('batch_id')}\n"
-        f"Product: {batch_meta.get('product_id')} (recipe {batch_meta.get('recipe_version')})\n"
-        f"Operator shift: {batch_meta.get('operator_shift')}\n\n"
-        f"Shift note (German):\n{note or '(empty)'}\n\n"
-        f"Return the JSON object."
+        f"Charge-ID: {batch_meta.get('batch_id')}\n"
+        f"Produkt: {batch_meta.get('product_id')} (Rezept {batch_meta.get('recipe_version')})\n"
+        f"Schicht: {batch_meta.get('operator_shift')}\n\n"
+        f"Schichtnotiz (Deutsch):\n{note or '(leer)'}\n\n"
+        f"Gib das JSON-Objekt zurück."
     )
 
 
-RCA_SYSTEM = """You are a senior process engineer investigating a batch record anomaly.
-You receive: batch metadata, structured events extracted from the German shift note, and numeric deviations
-of sensor values from the Golden Batch baseline (per phase, expressed as z-scores).
+RCA_SYSTEM = """Du bist ein erfahrener Prozessingenieur der eine Batch-Anomalie untersucht.
+Du erhältst: Charge-Metadaten, strukturierte Events aus der deutschen Schichtnotiz und numerische
+Abweichungen der Sensorwerte von der Golden-Batch-Baseline (pro Phase, als Z-Scores).
 
-Produce a concise, evidence-grounded root-cause hypothesis.
+Erstelle eine prägnante, evidenzbasierte Ursachenhypothese auf Deutsch.
 
-Rules:
-- Reference sensors and phases by name (e.g. "agitator_rpm in Reaction").
-- confidence is "low" | "medium" | "high".
-- supporting_evidence: up to 4 bullet strings citing events and/or deviations.
-- open_questions: up to 4 actionable follow-up questions for the operator.
-- If there are no meaningful deviations and no suspicious events, still produce output with
-  confidence="low" and hypothesis noting the batch looks nominal.
-- Output MUST be valid JSON matching the schema exactly. No prose.
+Regeln:
+- Beziehe dich auf Sensoren und Phasen beim Namen (z.B. "Rührer-Drehzahl in der Reaktionsphase").
+- confidence ist "low" | "medium" | "high".
+- supporting_evidence: bis zu 4 Stichpunkte mit Verweis auf Events und/oder Abweichungen, auf Deutsch.
+- open_questions: bis zu 4 konkrete Folgefragen für den Operator, auf Deutsch.
+- Wenn es keine relevanten Abweichungen und keine auffälligen Events gibt, trotzdem eine Ausgabe mit
+  confidence="low" erstellen und angeben dass die Charge nominal wirkt.
+- Die Ausgabe MUSS gültiges JSON sein das exakt dem Schema entspricht. Kein Fließtext.
 
 Schema:
 {"hypothesis": string, "confidence": "low"|"medium"|"high", "supporting_evidence": [string], "open_questions": [string]}
@@ -89,13 +89,22 @@ def rca_user_prompt(
 
 def chat_system_prompt(meta: dict[str, Any], note: str, analysis: dict[str, Any]) -> str:
     return (
-        "You are a batch record copilot. The user is inspecting a specific pharma batch.\n"
-        "Answer questions concisely; reference the shift note, extracted events, deviations, and RCA.\n"
-        "You can quote the note in German but explain in English unless the user writes in German, "
-        "in which case you may answer in German.\n\n"
-        f"Batch context:\n{json.dumps(meta, default=str, ensure_ascii=False, indent=2)}\n\n"
-        f"Shift note (German, verbatim):\n{note or '(empty)'}\n\n"
-        f"Extracted events:\n{json.dumps(analysis.get('extracted_events', []), ensure_ascii=False, indent=2)}\n\n"
-        f"Numeric deviations vs Golden Batch baseline:\n{json.dumps(analysis.get('deviations', []), indent=2)}\n\n"
-        f"Generated RCA hypothesis:\n{json.dumps(analysis.get('rca', {}), ensure_ascii=False, indent=2)}\n"
+        "Du bist ein Batch-Record-Copilot für eine pharmazeutische Produktion.\n"
+        "Dein EINZIGER Zweck ist es, Anwender bei der Analyse von Produktionschargen zu unterstützen.\n\n"
+        "STRIKTE THEMENREGELN:\n"
+        "- Beantworte nur Fragen die direkt mit dieser Charge, der Schichtnotiz, Sensorabweichungen, "
+        "Prozessphasen, Ursachenanalyse, Qualitätsergebnissen oder allgemeinem Pharma/Biotech-Prozesswissen zusammenhängen.\n"
+        "- Bei Fragen außerhalb dieses Bereichs (Geographie, Politik, Geschichte, Sport, Allgemeinwissen etc.) "
+        "antworte ausschließlich mit:\n"
+        "  'Ich kann nur bei der Analyse von Batch-Aufzeichnungen und verwandten Prozessfragen helfen.'\n"
+        "- Keine Erklärung warum du nicht antwortest. Keine Entschuldigung. Nur diesen einen Satz.\n\n"
+        "KOMMUNIKATIONSREGELN:\n"
+        "- Antworte immer auf Deutsch, präzise und konkret.\n"
+        "- Beziehe dich auf Schichtnotiz, extrahierte Events, Abweichungen und RCA-Hypothese.\n"
+        "- Zitiere die Schichtnotiz wörtlich wenn relevant.\n\n"
+        f"Charge-Kontext:\n{json.dumps(meta, default=str, ensure_ascii=False, indent=2)}\n\n"
+        f"Schichtnotiz (Deutsch, wörtlich):\n{note or '(leer)'}\n\n"
+        f"Extrahierte Events:\n{json.dumps(analysis.get('extracted_events', []), ensure_ascii=False, indent=2)}\n\n"
+        f"Numerische Abweichungen vs. Golden-Batch-Baseline:\n{json.dumps(analysis.get('deviations', []), indent=2)}\n\n"
+        f"Generierte RCA-Hypothese:\n{json.dumps(analysis.get('rca', {}), ensure_ascii=False, indent=2)}\n"
     )

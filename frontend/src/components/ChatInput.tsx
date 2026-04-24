@@ -48,7 +48,7 @@ export default function ChatInput({
         }}
         onKeyDown={onKeyDown}
         rows={1}
-        placeholder={placeholder || "Ask about this batch…"}
+        placeholder={placeholder || "Frage zur Charge stellen…"}
         className="flex-1 resize-none bg-transparent outline-none text-sm"
         style={{ color: "var(--foreground)" }}
         disabled={disabled}

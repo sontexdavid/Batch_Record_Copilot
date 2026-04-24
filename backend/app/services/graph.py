@@ -62,7 +62,7 @@ async def node_extract_events(state: GraphState) -> GraphState:
                 "category": str(ev.get("category", "Other")),
                 "severity": str(ev.get("severity", "medium")),
                 "affected_unit": str(ev.get("affected_unit", "")),
-                "summary_en": str(ev.get("summary_en", "")),
+                "summary_de": str(ev.get("summary_de", ev.get("summary_en", ""))),
             }
         )
     return {"extracted_events": cleaned}
@@ -91,20 +91,51 @@ async def node_align_with_timeseries(state: GraphState) -> GraphState:
     events = state.get("extracted_events", []) or []
     windows = state.get("phase_windows", []) or []
     raw_events = state.get("raw_events", []) or []
-    raw_ts = raw_events[0]["event_time"] if raw_events else None
+
+    # Filtere "normale" Raw-Events heraus — diese haben keinen echten Zeitstempel-Wert
+    # für die Phase-Zuordnung (entsprechen dem "ohne besondere Vorkommnisse"-Fall)
+    meaningful_raw = [
+        r for r in raw_events
+        if "ohne besondere vorkommnisse" not in r.get("event_text", "").lower()
+    ]
 
     aligned: list[dict[str, Any]] = []
-    for ev in events:
+    for i, ev in enumerate(events):
         phase = None
-        if raw_ts:
-            phase = _phase_for_timestamp(raw_ts, windows)
+
+        # Primär: echten Zeitstempel des korrespondierenden Raw-Events verwenden.
+        # Wir ordnen per Index zu (1. extrahierter Event → 1. Raw-Event usw.),
+        # weil die Reihenfolge in der Schichtnotiz der chronologischen Reihenfolge
+        # in caseB_events.csv entspricht.
+        if i < len(meaningful_raw):
+            phase = _phase_for_timestamp(meaningful_raw[i]["event_time"], windows)
+
+        # Fallback: alle verbleibenden Raw-Events der Reihe nach durchprobieren
         if phase is None:
-            phase = CATEGORY_TO_PHASE_HINT.get(ev.get("category", ""), "Reaction")
+            for raw_ev in meaningful_raw:
+                phase = _phase_for_timestamp(raw_ev["event_time"], windows)
+                if phase:
+                    break
+
+        # Letzter Fallback: Kategorie-Heuristik
+        if phase is None:
+            phase = CATEGORY_TO_PHASE_HINT.get(ev.get("category", ""), "React")
+
         match = next((w for w in windows if w["phase"] == phase), None)
         t_pct_estimate = None
         if match is not None:
             t_pct_estimate = round((match["t_pct_start"] + match["t_pct_end"]) / 2, 2)
-        aligned.append({**ev, "phase": phase, "t_pct_estimate": t_pct_estimate})
+
+        # Zeitstempel des gematchten Raw-Events mit ausgeben, damit die UI ihn anzeigen kann
+        raw_event_time = meaningful_raw[i]["event_time"] if i < len(meaningful_raw) else None
+
+        aligned.append({
+            **ev,
+            "phase": phase,
+            "t_pct_estimate": t_pct_estimate,
+            "event_time": raw_event_time,
+            "phase_source": "timestamp" if raw_event_time else "heuristic",
+        })
     return {"aligned_events": aligned}
 
 
@@ -155,15 +186,59 @@ async def node_generate_rca(state: GraphState) -> GraphState:
     return {"rca": rca}
 
 
+def _compute_ground_truth_score(
+    extracted: list[dict[str, Any]],
+    raw_events: list[dict[str, Any]],
+) -> dict[str, Any]:
+    # Filtere normale Batches heraus — diese haben nur einen "alles OK"-Eintrag
+    meaningful_raw = [
+        r for r in raw_events
+        if "ohne besondere vorkommnisse" not in r.get("event_text", "").lower()
+    ]
+    n_extracted = len(extracted)
+    n_ground_truth = len(meaningful_raw)
+
+    # Match-Rate: wie nah ist die Anzahl extrahierter Events an der Ground Truth?
+    if n_ground_truth == 0 and n_extracted == 0:
+        match_rate = 1.0
+    elif max(n_extracted, n_ground_truth) == 0:
+        match_rate = 0.0
+    else:
+        match_rate = round(
+            min(n_extracted, n_ground_truth) / max(n_extracted, n_ground_truth), 2
+        )
+
+    return {
+        "n_extracted": n_extracted,
+        "n_ground_truth": n_ground_truth,
+        "match_rate": match_rate,
+        "ground_truth_events": [
+            {
+                "event_time": r["event_time"],
+                "actor_role": r["actor_role"],
+                "event_text": r["event_text"],
+            }
+            for r in meaningful_raw
+        ],
+    }
+
+
 async def node_format_output(state: GraphState) -> GraphState:
     settings = state["settings"]
     provider = settings.get("provider", "ollama")
     model = model_label(settings)
+
+    ground_truth_score = _compute_ground_truth_score(
+        state.get("aligned_events", []) or [],
+        state.get("raw_events", []) or [],
+    )
+
     payload = {
         "batch_id": state["batch_id"],
         "extracted_events": state.get("aligned_events", []),
         "deviations": state.get("deviations", []),
         "rca": state.get("rca", {}),
+        "ground_truth_score": ground_truth_score,
         "provider": provider,
         "model": model,
         "created_at": datetime.now(timezone.utc).isoformat(),

@@ -55,8 +55,8 @@ export default function ChatBox({
             style={{ color: "var(--muted-text)" }}
           >
             {disabled
-              ? "Select a batch to start chatting."
-              : "Ask why this batch deviated, or request specific next steps."}
+              ? "Bitte zuerst eine Charge auswählen."
+              : "Fragen Sie warum diese Charge abgewichen ist oder was als nächstes zu tun ist."}
           </div>
         )}
         {messages.map((m) => (
@@ -75,10 +75,10 @@ export default function ChatBox({
           disabled={disabled || streaming}
           placeholder={
             disabled
-              ? "Select a batch first"
+              ? "Zuerst eine Charge auswählen"
               : streaming
-              ? "Streaming response…"
-              : "Ask about this batch…"
+              ? "Antwort wird gestreamt…"
+              : "Frage zur Charge stellen…"
           }
         />
       </div>

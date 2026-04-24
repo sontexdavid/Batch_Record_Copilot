@@ -37,7 +37,7 @@ export default function BatchSidebar({
         <div>
           <div className="text-sm font-semibold">Batch Record Copilot</div>
           <div className="text-xs" style={{ color: "var(--muted-text)" }}>
-            {batches.length} batches · {anomalous} anomalous
+            {batches.length} Chargen · {anomalous} anomal
           </div>
         </div>
         <div className="flex items-center gap-1">
@@ -45,7 +45,7 @@ export default function BatchSidebar({
             onClick={toggleTheme}
             className="p-1.5 rounded hover:opacity-80"
             style={{ color: "var(--muted-text)" }}
-            title="Toggle theme"
+            title="Design wechseln"
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -53,7 +53,7 @@ export default function BatchSidebar({
             onClick={onOpenSettings}
             className="p-1.5 rounded hover:opacity-80"
             style={{ color: "var(--muted-text)" }}
-            title="Settings"
+            title="Einstellungen"
           >
             <SettingsIcon size={16} />
           </button>
@@ -63,7 +63,7 @@ export default function BatchSidebar({
       <div className="flex-1 overflow-y-auto">
         {loading && (
           <div className="p-4 text-sm" style={{ color: "var(--muted-text)" }}>
-            Loading batches…
+            Chargen werden geladen…
           </div>
         )}
         {!loading &&

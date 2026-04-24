@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Query
 
 from app.services import data_loader
+from app.services.analysis_service import run_or_load
 
 router = APIRouter(prefix="/api/batches", tags=["batches"])
 
@@ -28,10 +29,6 @@ async def get_batch(batch_id: str):
 
 @router.get("/{batch_id}/analysis")
 async def get_analysis(batch_id: str, force: bool = Query(False)):
-    # Analysis pipeline is wired in Phase C. Placeholder response keeps the
-    # endpoint live so the frontend contract is stable during early development.
-    from app.services.analysis_service import run_or_load  # lazy import
-
     meta = data_loader.get_batch_meta(batch_id)
     if meta is None:
         raise HTTPException(status_code=404, detail=f"batch {batch_id} not found")

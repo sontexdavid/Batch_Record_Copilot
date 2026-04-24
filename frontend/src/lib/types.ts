@@ -61,9 +61,22 @@ export interface ExtractedEvent {
   category: string;
   severity: "low" | "medium" | "high";
   affected_unit: string;
-  summary_en: string;
+  summary_de: string;
   phase?: string | null;
   t_pct_estimate?: number | null;
+  event_time?: string | null;
+  phase_source?: "timestamp" | "heuristic" | null;
+}
+
+export interface GroundTruthScore {
+  n_extracted: number;
+  n_ground_truth: number;
+  match_rate: number;
+  ground_truth_events: Array<{
+    event_time: string;
+    actor_role: string;
+    event_text: string;
+  }>;
 }
 
 export interface Deviation {
@@ -88,6 +101,7 @@ export interface AnalysisPayload {
   extracted_events: ExtractedEvent[];
   deviations: Deviation[];
   rca: RCA;
+  ground_truth_score?: GroundTruthScore;
   provider: string;
   model: string;
   created_at: string;

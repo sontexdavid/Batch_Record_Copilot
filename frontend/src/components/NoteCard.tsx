@@ -13,13 +13,13 @@ export default function NoteCard({ note }: { note: string }) {
     >
       <div className="flex items-center gap-2 mb-2">
         <FileText size={14} style={{ color: "var(--muted-text)" }} />
-        <div className="text-sm font-semibold">Shift note (DE)</div>
+        <div className="text-sm font-semibold">Schichtnotiz</div>
       </div>
       <div
         className="text-sm leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1"
         style={{ color: "var(--foreground)" }}
       >
-        {note || <span style={{ color: "var(--muted-text)" }}>No note.</span>}
+        {note || <span style={{ color: "var(--muted-text)" }}>Keine Notiz vorhanden.</span>}
       </div>
     </div>
   );

@@ -33,7 +33,7 @@ export default function RCAPanel({
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Sparkles size={14} style={{ color: "var(--accent)" }} />
-          <div className="text-sm font-semibold">RCA hypothesis</div>
+          <div className="text-sm font-semibold">RCA-Hypothese</div>
         </div>
         {(provider || model) && (
           <div
@@ -41,17 +41,17 @@ export default function RCAPanel({
             style={{ color: "var(--muted-text)" }}
           >
             {provider}/{model}
-            {cached ? " · cached" : ""}
+            {cached ? " · gespeichert" : ""}
           </div>
         )}
       </div>
 
       <div className="flex-1 overflow-y-auto text-sm space-y-3">
         {loading && (
-          <div style={{ color: "var(--muted-text)" }}>Generating…</div>
+          <div style={{ color: "var(--muted-text)" }}>Wird generiert…</div>
         )}
         {!loading && !rca && (
-          <div style={{ color: "var(--muted-text)" }}>No RCA available.</div>
+          <div style={{ color: "var(--muted-text)" }}>Keine RCA verfügbar.</div>
         )}
         {!loading && rca && (
           <>
@@ -60,7 +60,7 @@ export default function RCAPanel({
                 className="text-xs font-medium shrink-0 mt-0.5"
                 style={{ color: confidenceColor(rca.confidence) }}
               >
-                {rca.confidence.toUpperCase()}
+                {rca.confidence === "high" ? "HOCH" : rca.confidence === "medium" ? "MITTEL" : "NIEDRIG"}
               </span>
               <div>{rca.hypothesis}</div>
             </div>
@@ -71,7 +71,7 @@ export default function RCAPanel({
                   className="text-xs uppercase tracking-wide mb-1"
                   style={{ color: "var(--muted-text)" }}
                 >
-                  Supporting evidence
+                  Belege
                 </div>
                 <ul className="list-disc pl-5 space-y-1">
                   {rca.supporting_evidence.map((e, i) => (
@@ -87,7 +87,7 @@ export default function RCAPanel({
                   className="text-xs uppercase tracking-wide mb-1"
                   style={{ color: "var(--muted-text)" }}
                 >
-                  Open questions
+                  Offene Fragen
                 </div>
                 <ul className="list-disc pl-5 space-y-1">
                   {rca.open_questions.map((q, i) => (

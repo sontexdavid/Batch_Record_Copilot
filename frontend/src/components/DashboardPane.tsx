@@ -26,13 +26,12 @@ export default function DashboardPane({
       >
         <div className="text-center max-w-md px-6">
           <div className="text-lg font-semibold mb-2">
-            Select a batch to begin
+            Charge auswählen
           </div>
           <div className="text-sm" style={{ color: "var(--muted-text)" }}>
-            Pick any batch from the sidebar. Anomalous batches are marked with
-            an amber warning icon. The copilot will extract events from the
-            shift note, flag sensor deviations against the golden baseline, and
-            propose an RCA hypothesis.
+            Wählen Sie eine Charge aus der Seitenleiste. Anomale Chargen sind
+            mit einem Warnsymbol markiert. Der Copilot extrahiert Events aus der
+            Schichtnotiz, erkennt Sensor-Abweichungen und erstellt eine RCA-Hypothese.
           </div>
         </div>
       </main>
@@ -76,10 +75,10 @@ export default function DashboardPane({
               className="text-xs mt-0.5"
               style={{ color: "var(--muted-text)" }}
             >
-              {meta.product_id} · {meta.recipe_version} · shift{" "}
-              {meta.operator_shift} · {meta.duration_h.toFixed(1)}h · yield{" "}
-              {meta.yield_kg.toFixed(0)} kg · QC{" "}
-              {meta.quality_pass ? "pass" : "fail"}
+              {meta.product_id} · {meta.recipe_version} · Schicht{" "}
+              {meta.operator_shift} · {meta.duration_h.toFixed(1)}h · Ausbeute{" "}
+              {meta.yield_kg.toFixed(0)} kg · QS{" "}
+              {meta.quality_pass ? "bestanden" : "nicht bestanden"}
             </div>
           )}
         </div>
@@ -88,13 +87,13 @@ export default function DashboardPane({
           disabled={loadingAnalysis}
           className="flex items-center gap-1.5 text-xs px-2 py-1 rounded border disabled:opacity-50"
           style={{ borderColor: "var(--border-color)" }}
-          title="Re-run analysis with current LLM provider"
+          title="Analyse mit aktuellem Modell neu starten"
         >
           <RotateCw
             size={12}
             className={loadingAnalysis ? "animate-spin" : ""}
           />
-          Re-run analysis
+          Analyse neu starten
         </button>
       </header>
 
@@ -121,7 +120,7 @@ export default function DashboardPane({
                 color: "var(--muted-text)",
               }}
             >
-              Loading chart…
+              Diagramm wird geladen…
             </div>
           ) : (
             <TimeseriesChart
@@ -139,6 +138,7 @@ export default function DashboardPane({
           <EventsPanel
             events={analysis?.extracted_events || []}
             deviations={analysis?.deviations || []}
+            groundTruthScore={analysis?.ground_truth_score}
             loading={loadingAnalysis}
           />
         </div>

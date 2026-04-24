@@ -60,7 +60,7 @@ export default function SettingsModal({ open, onClose }: Props) {
           className="flex items-center justify-between px-4 py-3 border-b"
           style={{ borderColor: "var(--border-color)" }}
         >
-          <div className="text-sm font-semibold">LLM Settings</div>
+          <div className="text-sm font-semibold">KI-Einstellungen</div>
           <button
             onClick={onClose}
             className="p-1 rounded hover:opacity-80"
@@ -72,7 +72,7 @@ export default function SettingsModal({ open, onClose }: Props) {
 
         <div className="p-4 space-y-4 text-sm">
           {loading && (
-            <div style={{ color: "var(--muted-text)" }}>Loading…</div>
+            <div style={{ color: "var(--muted-text)" }}>Wird geladen…</div>
           )}
 
           {!loading && settings && (
@@ -82,7 +82,7 @@ export default function SettingsModal({ open, onClose }: Props) {
                   className="block text-xs mb-1"
                   style={{ color: "var(--muted-text)" }}
                 >
-                  Provider
+                  Anbieter
                 </label>
                 <select
                   value={provider}
@@ -96,8 +96,8 @@ export default function SettingsModal({ open, onClose }: Props) {
                     borderColor: "var(--border-color)",
                   }}
                 >
-                  <option value="ollama">Ollama (local)</option>
-                  <option value="openrouter">OpenRouter (cloud)</option>
+                  <option value="ollama">Ollama (lokal)</option>
+                  <option value="openrouter">OpenRouter (Cloud)</option>
                 </select>
               </div>
 
@@ -106,7 +106,7 @@ export default function SettingsModal({ open, onClose }: Props) {
                   className="block text-xs mb-1"
                   style={{ color: "var(--muted-text)" }}
                 >
-                  Ollama model
+                  Ollama-Modell
                 </label>
                 <input
                   value={ollamaModel}
@@ -125,7 +125,7 @@ export default function SettingsModal({ open, onClose }: Props) {
                   className="block text-xs mb-1"
                   style={{ color: "var(--muted-text)" }}
                 >
-                  OpenRouter model
+                  OpenRouter-Modell
                 </label>
                 <input
                   value={openrouterModel}
@@ -144,12 +144,12 @@ export default function SettingsModal({ open, onClose }: Props) {
                   className="block text-xs mb-1 flex items-center gap-1.5"
                   style={{ color: "var(--muted-text)" }}
                 >
-                  OpenRouter API key
+                  OpenRouter API-Schlüssel
                   {settings.has_openrouter_key && (
                     <span
                       className="inline-block w-1.5 h-1.5 rounded-full"
                       style={{ background: "var(--accent)" }}
-                      title="Key is set"
+                      title="Schlüssel ist gespeichert"
                     />
                   )}
                 </label>
@@ -159,7 +159,7 @@ export default function SettingsModal({ open, onClose }: Props) {
                   onChange={(e) => setApiKey(e.target.value)}
                   placeholder={
                     settings.has_openrouter_key
-                      ? "(stored — enter new value to replace)"
+                      ? "(gespeichert — neuen Wert eingeben zum Ersetzen)"
                       : "sk-or-…"
                   }
                   className="w-full rounded border px-2 py-1.5 font-mono text-xs"
@@ -189,7 +189,7 @@ export default function SettingsModal({ open, onClose }: Props) {
             className="text-sm px-3 py-1.5 rounded border"
             style={{ borderColor: "var(--border-color)" }}
           >
-            Cancel
+            Abbrechen
           </button>
           <button
             onClick={onSave}
@@ -197,7 +197,7 @@ export default function SettingsModal({ open, onClose }: Props) {
             className="text-sm px-3 py-1.5 rounded disabled:opacity-50"
             style={{ background: "var(--accent)", color: "#fff" }}
           >
-            {saving ? "Saving…" : "Save"}
+            {saving ? "Wird gespeichert…" : "Speichern"}
           </button>
         </div>
       </div>
