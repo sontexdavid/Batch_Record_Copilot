@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --sidebar-bg: #f5f5f5;
+  --input-bg: #ffffff;
+  --hover-bg: #e8e8e8;
+  --border-color: #d0d0d0;
+  --accent: #10a37f;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --code-bg: #f6f8fa;
+  --inline-code-bg: #e8e8e8;
+  --scrollbar-color: #c0c0c0;
+  --muted-text: #6b7280;
+  --code-header-bg: #e8e8e8;
+  --thinking-border: #d0d0d0;
+  --overlay-bg: rgba(0, 0, 0, 0.3);
+  --modal-bg: #ffffff;
+}
+
+.dark {
+  --background: #212121;
+  --foreground: #ececec;
+  --sidebar-bg: #171717;
+  --input-bg: #2f2f2f;
+  --hover-bg: #2a2a2a;
+  --border-color: #3a3a3a;
+  --accent: #10a37f;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --code-bg: #1e1e1e;
+  --inline-code-bg: #3a3a3a;
+  --scrollbar-color: #4a4a4a;
+  --muted-text: #9ca3af;
+  --code-header-bg: #1e1e1e;
+  --thinking-border: #4b5563;
+  --overlay-bg: rgba(0, 0, 0, 0.5);
+  --modal-bg: #2f2f2f;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-color) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-color);
+  border-radius: 3px;
+}
+
+pre {
+  background-color: var(--code-bg) !important;
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+}
+
+p code {
+  background-color: var(--inline-code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+}
+
+th, td {
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+th {
+  background-color: var(--hover-bg);
+}
+
+ul, ol {
+  padding-left: 24px;
+  margin: 4px 0;
+}
+
+li {
+  margin: 2px 0;
+}
+
+blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 16px;
+  margin: 8px 0;
+  color: var(--muted-text);
+}

@@ -1,0 +1,11 @@
+backend/venv/
+backend/data/*.db
+backend/data/*.db-journal
+__pycache__/
+*.pyc
+.env
+.env.local
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+.DS_Store
